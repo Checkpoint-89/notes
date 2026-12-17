@@ -51,6 +51,8 @@ website:
         contents:
           - href: cheat sheets/inegalites-fondamentales.md
             text: "Inégalités fondamentales"
+          - href: cheat sheets/indexation.md
+            text: "Indexation"
       - section: "Maths appliquées"
         collapsed: true
         contents:
