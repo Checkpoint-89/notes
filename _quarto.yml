@@ -3,14 +3,10 @@ project:
   output-dir: _site
   render:
     - "index.qmd"
-    - "polyglotte/**/*.md"
-    - "essays/*.md"
     - "maths appliquées/*.md"
     - "probabilités/*.md"
     - "machine_learning/**/*.md"
-    - "metacrisis/*.md"
     - "cheat sheets/*.md"
-    - "!pronostics/"
 
 website:
   title: "chekpoint-89"
@@ -27,25 +23,6 @@ website:
     contents:
       - href: index.qmd
         text: Accueil
-      - section: "Polyglotte"
-        collapsed: true
-        contents:
-          - href: polyglotte/[Russian]-gunpowder-how-it-changed-history.md
-            text: "Порох: как он изменил историю"
-          - section: "Die verlorene Ehre der Katarina Blum"
-            collapsed: true
-            contents:
-              - href: "polyglotte/[German]-Die verlorene Ehre der Katarina Blum/1.md"
-                text: "1"
-      - section: "Essays"
-        collapsed: true
-        contents:
-          - href: essays/les-mathematiques-par-le-geste.md
-            text: "Les mathematiques par le geste"
-          - href: essays\demontrer-n_est-pas-situer.md
-            text: "Démontrer n'est pas situer"
-          - href: essays\software-engineering.md
-            text: "Manifesto for Intelligible Software Engineering"
       - section: "Cheat sheets"
         collapsed: true
         contents:
@@ -90,15 +67,6 @@ website:
             text: "Évaluer un clustering"
           - href: machine_learning/estimation/linear_regression.md
             text: "Régression linéaire: convergence de vues"
-      - section: "Meaning crisis"
-        collapsed: true
-        contents:
-          - href: metacrisis/1.md
-            text: "1. All Is Fucked Up"
-          - href: metacrisis/2.md
-            text: "2. Traditions & Meaning"
-          - href: metacrisis/3.md
-            text: "3. Consciousness"
 
 execute:
   echo: false
