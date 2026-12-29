@@ -252,6 +252,8 @@ Cette note fonctionne comme carte conceptuelle — elle fixe les connexions entr
 
 **Rang déficient.** La note mentionne la pseudo-inverse mais ne distingue pas clairement deux objets : l'ensemble des minimiseurs des moindres carrés (qui peut être un sous-espace affine entier), et $X^+y$ comme choix particulier parmi eux — celui de norme minimale.
 
+**GLS et changement de produit scalaire.** La section 5 ne présente GLS que comme une fonction de perte. Il reste à en donner la lecture géométrique : si le bruit a pour covariance $\Sigma$, inversible et distincte de la matrice $\Sigma$ de la SVD, $\hat y$ est la projection de $y$ sur $\operatorname{col}(X)$, orthogonale pour le produit scalaire $\langle a,b\rangle_{\Sigma^{-1}} = a^*\Sigma^{-1}b$. Il faut aussi montrer que multiplier $y$ et $X$ par $\Sigma^{-1/2}$ ramène à la projection usuelle de la section 1.
+
 **Ridge et Lasso en complexe.** Ridge se transpose directement. Lasso est plus délicat :
 $\|\beta\|_1 = \sum_i |\beta_i|$ pénalise les modules complexes et non séparément les parties
 réelle et imaginaire. La pénalisation reste parcimonieuse, mais sa géométrie est différente
