@@ -20,7 +20,7 @@ Ces **équations normales** tirent leur nom précisément de cette condition. Qu
 
 Ce cadre est purement géométrique : aucune hypothèse explicite sur le bruit. L'idempotence de $P$ n'est pas une propriété à vérifier mais une tautologie — projeter deux fois un point déjà dans $\operatorname{col}(X)$ ne le déplace pas.
 
-L'hypothèse de rang plein n'est qu'une condition de confort : elle garantit que $X^* X$ est inversible, mais la projection sur $\operatorname{col}(X)$ existe et est unique quel que soit le rang. C'est le cadre SVD qui rend cela explicite : la pseudo-inverse $X^+ = V\Sigma^+ U^*$ fournit toujours un minimiseur des moindres carrés, et sélectionne, lorsque ce minimiseur n'est pas unique, celui de norme minimale.
+L'hypothèse de rang plein n'est qu'une condition de confort : elle garantit que $X^* X$ est inversible, mais la projection sur $\operatorname{col}(X)$ existe et est unique quel que soit le rang. C'est le cadre SVD qui rend cela explicite : la pseudo-inverse $X^+ = V\Sigma^+ U^*$ fournit toujours un $\hat\beta$ qui réalise cette projection, et sélectionne, lorsqu'il n'est pas unique, celui de norme minimale.
 
 ## 2. Décomposition en valeurs singulières
 
@@ -54,34 +54,51 @@ où $u_i^*y$ est la coordonnée de $y$ selon $u_i$ dans la base $U$ (la $i$-ème
 
 ## 3. Problèmes mal posés: Tikhonov et Ridge
 
-**Le problème, révélé par la SVD.** Le vecteur de coefficients qui réalise la projection $\hat y = X\hat\beta$ sur $\operatorname{col}(X)$ est $\hat\beta = X^+y = \sum_{i=1}^r \frac{\langle u_i,y\rangle}{\sigma_i}\,v_i$. Un $\sigma_i$ petit signale une quasi-dépendance linéaire des colonnes de $X$, puisque $\|Xv_i\| = \sigma_i$. En arithmétique exacte et sans bruit sur $y$, il est sans conséquence. Il devient problématique pour deux raisons :
+**Le problème, révélé par la SVD.** Le vecteur de coefficients qui réalise la projection $\hat y = X\hat\beta$ sur $\operatorname{col}(X)$ est $\hat\beta = X^+y = \sum_{i=1}^r \frac{\langle u_i,y\rangle}{\sigma_i}\,v_i$. Un $\sigma_i$ petit signale une quasi-dépendance linéaire des colonnes de $X$, puisque $\|Xv_i\| = \sigma_i$. En arithmétique exacte et sans bruit sur $y$, il est sans conséquence. **Sinon, l'estimation $\hat\beta$ devient instable, pour deux raisons :**
 
-- **Le bruit sur $y$.** Un bruit $\varepsilon$ ajoute $\langle u_i,\varepsilon\rangle/\sigma_i$ à la composante de $\hat\beta$ selon $v_i$. Cette erreur appartient à la solution exacte : elle est présente quel que soit l'algorithme.
+- **Le bruit sur $y$.** Un bruit $\varepsilon$ ajoute $\langle u_i,\varepsilon\rangle/\sigma_i$ à la composante de $\hat\beta$ selon $v_i$.
 - **Le calcul.** Même sans bruit, un $\sigma_i$ petit rend la solution difficile à calculer, et la difficulté dépend de l'algorithme. QR et SVD, appliqués à $X$, amplifient les arrondis. Former $X^*X$ les amplifie davantage, car $\sigma_i$ n'y figure que par son carré. La descente de gradient converge très lentement selon $v_i$.
 
-Tikhonov atténue ces deux difficultés, au prix d'un biais. La prédiction $\hat y$ ne subit pas l'amplification du bruit : elle ne reçoit que sa projection $P\varepsilon$.
+Note : contrairement à l'estimation de $\beta$, la prédiction $\hat y = X\hat\beta$ sur les observations de $X$ échappe à cette amplification. En effet, comme $Xv_i = \sigma_i u_i$ :
 
-**Construction augmentée (Tikhonov).** On choisit une matrice de pénalisation $\Gamma\in\mathbb{C}^{q\times p}$ telle que $\ker X\cap\ker\Gamma=\{0\}$, et un *a priori* $\beta_0\in\mathbb{C}^p$. On empile $\Gamma$ sous $X$ et sa cible $\Gamma\beta_0$ sous $y$ :
+$$X\hat\beta = \sum_{i=1}^r \frac{\langle u_i,y\rangle}{\sigma_i}\,Xv_i = \sum_{i=1}^r \frac{\langle u_i,y\rangle}{\sigma_i}\,\sigma_i u_i = \sum_{i=1}^r \langle u_i,y\rangle\,u_i.$$
+
+Les $\sigma_i$ se simplifient : le bruit contenu dans $y$ passe dans $\hat y$ sans être amplifié. Autrement dit, quand $\sigma_i$ est petit, $\hat\beta$ peut varier beaucoup selon $v_i$ sans que $X\hat\beta$ change sensiblement. Un bon ajustement aux observations, c'est-à-dire un résidu $y - X\hat\beta$ petit, peut donc masquer une estimation $\hat\beta$ très éloignée de $\beta$.
+
+L'instabilité de $\hat\beta$ a deux conséquences :
+
+- **Interprétation.** Les coefficients de $\hat\beta$ peuvent être très éloignés de ceux de $\beta$.
+- **Nouvelles prédictions.** Pour une nouvelle observation $x_k$ (vecteur ligne), on prédit $y_k$ par
+
+    $$\hat y_k = x_k\hat\beta = \sum_{i=1}^r \frac{\langle u_i,y\rangle}{\sigma_i}\,(x_k v_i).$$
+
+    Comme $x_k$ n'est pas une ligne de $X$, $x_k v_i$ ne contient pas nécessairement le facteur $\sigma_i$ qui simplifierait la fraction. Si $\sigma_i$ est petit et que $x_k v_i$ ne l'est pas, le bruit contenu dans $y$ est amplifié.
+
+Tikhonov stabilise $\hat\beta$ et facilite le calcul, au prix d'un biais.
+
+**Principe (Tikhonov).** Les données déterminent mal $\beta$ selon les $v_i$ de petit $\sigma_i$. On les complète par $q$ observations fictives : leurs covariables sont les lignes d'une matrice $\Gamma\in\mathbb{C}^{q\times p}$, et leurs valeurs sont $\Gamma\beta_0$, où $\beta_0\in\mathbb{C}^p$ est un *a priori* sur $\beta$. $\beta_0$ est fixé sans utiliser $y$ : une estimation antérieure, une valeur de référence, ou $0$ à défaut.
+
+**Résolution par projection.** On empile $\Gamma$ sous $X$ et $\Gamma\beta_0$ sous $y$ :
 
 $$X_{\text{aug}} = \begin{pmatrix}X\\\Gamma\end{pmatrix}, \qquad y_{\text{aug}} = \begin{pmatrix}y\\\Gamma\beta_0\end{pmatrix}.$$
 
-La condition sur $\Gamma$ équivaut à $\ker(X_{\text{aug}})=\{0\}$ ($X_{\text{aug}}a=0 \Rightarrow Xa=0$ et $\Gamma a=0 \Rightarrow a=0$) : $X_{\text{aug}}$ est de rang plein colonne. 
-
-Les équations normales donnent $X_{\text{aug}}^*X_{\text{aug}}\hat\beta=X_{\text{aug}}^*y_{\text{aug}}$ et ont donc une solution unique et fermée. En décomposant l'expression par blocs, on obtient :
+Comme en section 1, on cherche $\hat\beta$ tel que $X_{\text{aug}}\hat\beta = \hat y_{\text{aug}}$, où $\hat y_{\text{aug}}$ est la projection orthogonale de $y_{\text{aug}}$ sur $\operatorname{col}(X_{\text{aug}})$. Les équations normales $X_{\text{aug}}^*X_{\text{aug}}\hat\beta=X_{\text{aug}}^*y_{\text{aug}}$ s'écrivent par blocs :
 
 $$\boxed{(X^*X+\Gamma^*\Gamma)\,\hat\beta = X^*y+\Gamma^*\Gamma\beta_0.}$$
 
-**Lecture variationnelle.** Le résidu augmenté $r = y_{\text{aug}}-X_{\text{aug}}\beta$ se scinde en deux morceaux logés dans des coordonnées disjointes. Ces deux morceaux étant orthogonaux, Pythagore donne
+La projection rend minimale la distance entre $y_{\text{aug}}$ et $X_{\text{aug}}\beta$. Par Pythagore, le carré de cette distance est la **fonctionnelle de Tikhonov** :
 
-$$\|r\|^2 = \|y-X\beta\|^2 + \|\Gamma(\beta-\beta_0)\|^2.$$
+$$\|y-X\beta\|^2 + \|\Gamma(\beta-\beta_0)\|^2.$$
 
-$X_{\text{aug}}\hat\beta$ étant la projection de $y_{\text{aug}}$, le coefficient $\hat\beta$ minimise $\|r\|^2$ (section 1), donc la **fonctionnelle de Tikhonov** $\|y-X\beta\|^2+\|\Gamma(\beta-\beta_0)\|^2$.
+**Unicité et stabilité.** La solution est unique si et seulement si $\ker X_{\text{aug}} = \ker X\cap\ker\Gamma=\{0\}$. La stabilité demande davantage : une matrice $X_{\text{aug}}$ de rang plein peut garder une valeur singulière très petite. Selon $v_i$, on a $\|X_{\text{aug}}v_i\|^2 = \sigma_i^2 + \|\Gamma v_i\|^2$ : quand $\sigma_i$ est petit, la stabilité dépend donc de $\|\Gamma v_i\|$. S'il est trop petit, l'amplification demeure ; s'il est trop grand, $\hat\beta$ est ramené vers $\beta_0$ selon $v_i$, quoi que disent les données.
 
 **Ridge : le cas isotrope sans ancrage**
 
 - $\Gamma=\sqrt\lambda\,I_p$ et $\beta_0=0$, donc $\Gamma^*\Gamma=\lambda I$,
 - l'équation devient $(X^*X+\lambda I)\hat\beta_\lambda=X^*y$,
 - et la fonctionnelle $\|y-X\beta\|^2+\lambda\|\beta\|^2$.
+
+Les valeurs singulières de $X_{\text{aug}}$ sont $\sqrt{\sigma_i^2+\lambda}$, avec $\sigma_i=0$ pour $i>r$. Elles sont toutes supérieures ou égales à $\sqrt\lambda$ : $\lambda>0$ assure l'unicité, et sa taille règle la stabilité.
 
 En reprenant $X=U\Sigma V^*$ et $(X^*X+\lambda I)^{-1}=V(\Sigma^*\Sigma+\lambda I)^{-1}V^*$ (même argument qu'en section 2, $V^*V=I_p$ diagonalisant simultanément les deux termes), on obtient
 
@@ -101,7 +118,7 @@ $P_\lambda$ n'est donc plus idempotent : ce n'est plus la projection orthogonale
 
 ## 4. Minimisation d'une fonction de perte
 
-On se place cette fois dans l'espace des paramètres $\mathbb{C}^p$ et on pose le problème directement comme un problème d'optimisation : trouver $\beta$ qui minimise la fonction de perte
+On se place cette fois dans l'espace des paramètres $\mathbb{C}^p$ et on pose le problème directement comme un problème d'optimisation : trouver $\beta$ qui minimise la fonction de perte des **moindres carrés**
 
 $$\mathcal{L}(\beta) = \|y - X\beta\|^2 = (y - X\beta)^*(y - X\beta).$$
 
