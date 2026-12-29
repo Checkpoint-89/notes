@@ -54,7 +54,12 @@ où $u_i^*y$ est la coordonnée de $y$ selon $u_i$ dans la base $U$ (la $i$-ème
 
 ## 3. Problèmes mal posés: Tikhonov et Ridge
 
-**Le problème, révélé par la SVD.** Le vecteur de coefficients qui réalise la projection $\hat y = X\hat\beta$ sur $\operatorname{col}(X)$ est $\hat\beta = X^+y = \sum_{i=1}^r \frac{\langle u_i,y\rangle}{\sigma_i}\,v_i$. Un $\sigma_i$ petit provoque une instabilité numérique à double titre : division par $\sigma_i$ proche de zéro qui amplifie le bruit, et quasi-dépendance linéaire des colonnes de $X$ visible par $\|Xv_i\| = \sigma_i$. La projection $\hat y$ reste bien définie ; c'est le coefficient qui est instable.
+**Le problème, révélé par la SVD.** Le vecteur de coefficients qui réalise la projection $\hat y = X\hat\beta$ sur $\operatorname{col}(X)$ est $\hat\beta = X^+y = \sum_{i=1}^r \frac{\langle u_i,y\rangle}{\sigma_i}\,v_i$. Un $\sigma_i$ petit signale une quasi-dépendance linéaire des colonnes de $X$, puisque $\|Xv_i\| = \sigma_i$. En arithmétique exacte et sans bruit sur $y$, il est sans conséquence. Il devient problématique pour deux raisons :
+
+- **Le bruit sur $y$.** Un bruit $\varepsilon$ ajoute $\langle u_i,\varepsilon\rangle/\sigma_i$ à la composante de $\hat\beta$ selon $v_i$. Cette erreur appartient à la solution exacte : elle est présente quel que soit l'algorithme.
+- **Le calcul.** Même sans bruit, un $\sigma_i$ petit rend la solution difficile à calculer, et la difficulté dépend de l'algorithme. QR et SVD, appliqués à $X$, amplifient les arrondis. Former $X^*X$ les amplifie davantage, car $\sigma_i$ n'y figure que par son carré. La descente de gradient converge très lentement selon $v_i$.
+
+Tikhonov atténue ces deux difficultés, au prix d'un biais. La prédiction $\hat y$ ne subit pas l'amplification du bruit : elle ne reçoit que sa projection $P\varepsilon$.
 
 **Construction augmentée (Tikhonov).** On choisit une matrice de pénalisation $\Gamma\in\mathbb{C}^{q\times p}$ telle que $\ker X\cap\ker\Gamma=\{0\}$, et un *a priori* $\beta_0\in\mathbb{C}^p$. On empile $\Gamma$ sous $X$ et sa cible $\Gamma\beta_0$ sous $y$ :
 
@@ -114,13 +119,15 @@ dont la solution est $\hat\beta_\lambda = (X^*X + \lambda I)^{-1}X^*y$. Dans le 
 
 ## 5. Maximum de vraisemblance
 
-On note $Y$ le vecteur aléatoire et $y$ sa réalisation observée ; $X$ désigne la matrice de covariables, supposée déterministe.
+On note $Y$ le vecteur aléatoire et $y$ sa réalisation observée ; $X$ désigne la matrice de covariables.
 
 On introduit un modèle probabiliste :
 
 $$Y = X\beta + \varepsilon$$
 
-où $\varepsilon$ désigne l'erreur complexe. Si $p_\varepsilon$ est sa densité, la vraisemblance est la densité de $Y$ évaluée en $y$, vue comme fonction des paramètres :
+où $\beta$ est le paramètre fixe et inconnu qu'on cherche à estimer, et $\varepsilon$ le bruit complexe, qui regroupe ce qui influence $Y$ sans passer par $X$. $X$ est supposée déterministe et connue exactement ; une erreur de mesure sur $X$ relève d'un autre modèle (*errors-in-variables*).
+
+Si $p_\varepsilon$ est la densité de $\varepsilon$, la vraisemblance est la densité de $Y$ évaluée en $y$, vue comme fonction des paramètres :
 
 $$L(\beta, \sigma^2; y) = p_{Y\mid \beta,\sigma^2}(y) = p_\varepsilon(y - X\beta).$$
 
@@ -132,19 +139,25 @@ La log-vraisemblance s'écrit alors
 
 $$\ell(\beta, \sigma^2) = -n\log(\pi\sigma^2) - \frac{1}{\sigma^2}\|y - X\beta\|^2.$$
 
-À $\sigma^2$ fixé, maximiser $\ell$ en $\beta$ revient à minimiser $\|y - X\beta\|^2$ — on retrouve la fonction de perte de la section 3, et donc le même estimateur $\hat\beta = X^+y$.
+À $\sigma^2$ fixé, maximiser $\ell$ en $\beta$ revient à minimiser $\|y - X\beta\|^2$ — on retrouve la fonction de perte de la section 4, et donc le même estimateur $\hat\beta = X^+y$.
+
+**Bruit et résidu.** En remplaçant $y$ par $X\beta + \varepsilon$ dans la projection, on obtient
+
+$$X\hat\beta = X\beta + P\varepsilon, \qquad e = y - X\hat\beta = (I - P)\,\varepsilon.$$
+
+Le résidu ne montre que la part du bruit orthogonale à $\operatorname{col}(X)$. L'autre part, $P\varepsilon$, passe dans $\hat\beta$ : la composante de $\hat\beta$ selon $v_i$ a pour écart-type $\sigma/\sigma_i$, pour $\sigma_i > 0$, où $\sigma$ est l'écart-type du bruit et $\sigma_i$ une valeur singulière de $X$.
 
 Ce cadre révèle le lien général entre modèle d'erreur et fonction de perte.
 
-**Distribution de l'erreur → fonction de perte.** On cherche à maximiser $p(y - X\beta) = p(\varepsilon)$ en $\beta$ pour $y$ fixé. Le log étant croissant, c'est équivalent à minimiser $-\log p(\varepsilon)$ — la fonction de perte canonique associée au modèle d'erreur. Toute fonction de perte qui n'en diffère que d'une constante additive définit le même estimateur et le même modèle d'erreur.
+**Distribution de l'erreur → fonction de perte.** On cherche à maximiser $p_\varepsilon(y - X\beta)$ en $\beta$, pour $y$ fixé. Le log étant croissant, c'est équivalent à minimiser $-\log p_\varepsilon(y - X\beta)$ — la fonction de perte canonique associée au modèle d'erreur. Toute fonction de perte qui n'en diffère que d'une constante additive définit le même estimateur et le même modèle d'erreur.
 
-**Fonction de perte → distribution de l'erreur.** Réciproquement, toute fonction de perte suppose implicitement un modèle d'erreur : la densité $p(e) = Z^{-1}e^{-\mathcal{L}(e)}$, définie sous condition d'intégrabilité $Z = \int e^{-\mathcal{L}(e)}\,de < \infty$, à constante additive près. Cette densité n'est pas nécessairement celle du mécanisme générateur réel — c'est l'hypothèse probabiliste cachée derrière le choix de la perte.
+**Fonction de perte → distribution de l'erreur.** Réciproquement, toute fonction de perte suppose implicitement un modèle d'erreur : la densité $p_\varepsilon(\varepsilon) = Z^{-1}\exp(-\mathcal{L}(\varepsilon))$, définie sous condition d'intégrabilité $Z = \int \exp(-\mathcal{L}(\varepsilon))\,d\varepsilon < \infty$, à constante additive près. Cette densité n'est pas nécessairement celle du mécanisme générateur réel — c'est l'hypothèse probabiliste cachée derrière le choix de la perte.
 
 Trois cas illustrent la correspondance :
 
-- $-\log p(e) \propto \|e\|^2$ → gaussienne complexe circulaire $\mathcal{CN}(0, \sigma^2 I)$ — OLS
-- $-\log p(e) \propto \|e\|_1$ → loi de type Laplace sur $\mathbb{C}^n$ — régression $\ell^1$
-- $-\log p(e) \propto e^* \Sigma^{-1} e$ → gaussienne complexe corrélée $\mathcal{CN}(0, \Sigma)$ — GLS
+- $-\log p_\varepsilon(\varepsilon) \propto \|\varepsilon\|^2$ → gaussienne complexe circulaire $\mathcal{CN}(0, \sigma^2 I)$ — OLS
+- $-\log p_\varepsilon(\varepsilon) \propto \|\varepsilon\|_1$ → loi de type Laplace sur $\mathbb{C}^n$ — régression $\ell^1$
+- $-\log p_\varepsilon(\varepsilon) \propto \varepsilon^* \Sigma^{-1} \varepsilon$ → gaussienne complexe corrélée $\mathcal{CN}(0, \Sigma)$ — GLS
 
 Chaque fonction de perte est la signature d'un modèle d'erreur — explicite ou non.
 
@@ -178,15 +191,15 @@ soit exactement le Lasso. La parcimonie induite par la pénalisation $\ell^1$ n'
 
 On obtient ainsi une vue unifiée :
 
-$$\hat\beta_{\text{MAP}} \in \arg\min_\beta \left[ \frac{1}{\sigma^2}\|y - X\beta\|^2 + \lambda\|\beta\|^q \right]$$
+$$\hat\beta_{\text{MAP}} \in \arg\min_\beta \left[ \|y - X\beta\|^2 + \lambda\|\beta\|_q^q \right]$$
 
 avec $q = 2$, $\lambda = \sigma^2/\tau^2$ pour Ridge ; $q = 1$, $\lambda = \sigma^2/b$ pour Lasso ; $\lambda = 0$ pour OLS. Le paramètre $\lambda$ est le curseur entre confiance aux données ($\lambda \to 0$) et confiance au prior ($\lambda \to \infty$, $\hat\beta \to 0$).
 
-La structure est la même que dans la section 4, mais dans l'espace des paramètres : le choix du prior sur $\beta$ est équivalent au choix d'un terme de régularisation, à constante additive près sur $-\log p(\beta)$.
+La structure est la même que dans la section 5, mais dans l'espace des paramètres : le choix du prior sur $\beta$ est équivalent au choix d'un terme de régularisation, à constante additive près sur $-\log p(\beta)$.
 
 ## 7. Optimalité : Gauss-Markov et Cramér-Rao
 
-Les sections 1 à 4 ont construit l'estimateur des moindres carrés $\hat\beta = X^+y$, tandis que la section 5 a montré comment le point de vue bayésien le modifie de manière contrôlée par régularisation. Une question reste ouverte : dans quel sens statistique l'estimateur des moindres carrés est-il *bon* ? On suppose désormais que $X$ est de rang colonne plein, afin que $\beta$ soit identifiable ; si ce n'est pas le cas, les énoncés d'optimalité portent sur $X\beta$ ou sur une paramétrisation réduite, non sur $\beta$ lui-même.
+Les sections 1 à 5 ont construit l'estimateur des moindres carrés $\hat\beta = X^+y$, tandis que la section 6 a montré comment le point de vue bayésien le modifie de manière contrôlée par régularisation. Une question reste ouverte : dans quel sens statistique l'estimateur des moindres carrés est-il *bon* ? On suppose désormais que $X$ est de rang colonne plein, afin que $\beta$ soit identifiable ; si ce n'est pas le cas, les énoncés d'optimalité portent sur $X\beta$ ou sur une paramétrisation réduite, non sur $\beta$ lui-même.
 
 **Gauss-Markov.** Sous les seules hypothèses $\mathbb{E}[\varepsilon] = 0$ et $\operatorname{Cov}(\varepsilon) = \sigma^2 I$ — sans aucune hypothèse sur la forme de la distribution — $\hat\beta = (X^*X)^{-1}X^*Y$ est le **meilleur estimateur linéaire non biaisé** (BLUE) : parmi tous les estimateurs de la forme $CY$ avec $CX = I_p$, il est celui de covariance minimale au sens matriciel,
 
@@ -206,7 +219,7 @@ La progression est nette : sans gaussianité, l'estimateur des moindres carrés 
 
 Six cadres, un noyau commun. La projection orthogonale, la SVD, l'optimisation et le maximum de vraisemblance conduisent au même estimateur des moindres carrés $\hat\beta = X^+y$. La régularisation fréquentiste et l'estimation MAP partent du même problème central, mais le modifient de manière contrôlée en Ridge ou en Lasso. Chacun de ces cadres révèle une facette que les autres laissent dans l'ombre.
 
-La géométrie donne l'existence et l'unicité de la projection. La SVD expose la structure spectrale et la sensibilité numérique. L'optimisation ouvre sur la régularisation. Le MLE révèle que toute fonction de perte est la signature implicite d'un modèle d'erreur. Le MAP montre que toute régularisation est l'expression d'un prior sur $\beta$. Gauss-Markov établit que l'estimateur des moindres carrés est optimal — dans la classe linéaire sans gaussianité, dans la classe générale avec gaussianité complexe circulaire et sous hypothèse d'identifiabilité.
+La géométrie donne l'existence et l'unicité de la projection. La SVD expose la structure spectrale et la sensibilité de $\hat\beta$ au bruit et aux arrondis. L'optimisation ouvre sur la régularisation. Le MLE révèle que toute fonction de perte est la signature implicite d'un modèle d'erreur. Le MAP montre que toute régularisation est l'expression d'un prior sur $\beta$. Gauss-Markov établit que l'estimateur des moindres carrés est optimal — dans la classe linéaire sans gaussianité, dans la classe générale avec gaussianité complexe circulaire et sous hypothèse d'identifiabilité.
 
 Deux directions restent ouvertes. La régression linéaire est un cas particulier des méthodes à noyau — avec le noyau linéaire $k(x, x') = x^*x'$, le cadre RKHS retrouve $\hat\beta$ par le théorème de représentation, et ouvre sur les SVM et les processus gaussiens. C'est aussi le cas limite d'un réseau de neurones sans non-linéarité, où la descente de gradient converge vers $\hat\beta$ — ce qui relie la régression aux questions de convergence et d'optimisation non convexe du deep learning.
 
