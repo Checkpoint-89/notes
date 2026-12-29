@@ -98,7 +98,7 @@ $$\|y-X\beta\|^2 + \|\Gamma(\beta-\beta_0)\|^2.$$
 - l'équation devient $(X^*X+\lambda I)\hat\beta_\lambda=X^*y$,
 - et la fonctionnelle $\|y-X\beta\|^2+\lambda\|\beta\|^2$.
 
-Les valeurs singulières de $X_{\text{aug}}$ sont $\sqrt{\sigma_i^2+\lambda}$, avec $\sigma_i=0$ pour $i>r$. Elles sont toutes supérieures ou égales à $\sqrt\lambda$ : $\lambda>0$ assure l'unicité, et sa taille règle la stabilité.
+Pour tout $i\leq p$, $X_{\text{aug}}^*X_{\text{aug}}\,v_i = (X^*X+\lambda I)\,v_i = (\sigma_i^2+\lambda)\,v_i$, avec $\sigma_i=0$ pour $i>r$. Les valeurs singulières de $X_{\text{aug}}$ sont donc les $\sqrt{\sigma_i^2+\lambda}$. Elles sont toutes supérieures ou égales à $\sqrt\lambda$ : $\lambda>0$ assure l'unicité, et sa taille règle la stabilité.
 
 En reprenant $X=U\Sigma V^*$ et $(X^*X+\lambda I)^{-1}=V(\Sigma^*\Sigma+\lambda I)^{-1}V^*$ (même argument qu'en section 2, $V^*V=I_p$ diagonalisant simultanément les deux termes), on obtient
 
