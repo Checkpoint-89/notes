@@ -240,7 +240,7 @@ La géométrie donne l'existence et l'unicité de la projection. La SVD expose l
 
 Trois directions restent ouvertes. La régression linéaire est un cas particulier des méthodes à noyau — avec le noyau linéaire $k(x, x') = x^*x'$, le cadre RKHS retrouve $\hat\beta$ par le théorème de représentation, et ouvre sur les SVM et les processus gaussiens. C'est aussi le cas limite d'un réseau de neurones sans non-linéarité, où la descente de gradient converge vers $\hat\beta$ — ce qui relie la régression aux questions de convergence et d'optimisation non convexe du deep learning. Enfin, les modèles linéaires généralisés (GLM) relient la moyenne de $Y$ à $X\beta$ par une fonction $g$, $g(\mathbb{E}[Y]) = X\beta$, ce qui couvre les réponses binaires ou de comptage. L'algorithme IRLS y calcule $\hat\beta$ par une suite de moindres carrés pondérés, c'est-à-dire de projections dont le produit scalaire change à chaque itération.
 
-La régression linéaire n'est pas un modèle simple qu'on enseigne en introduction faute de mieux. C'est le point où toutes les grandes traditions des mathématiques appliquées se rejoignent — et l'endroit idéal pour comprendre ce que chacune apporte vraiment.
+La régression linéaire n'est pas qu'un modèle simple qu'on enseigne en introduction faute de mieux. C'est le point où de grandes traditions des mathématiques appliquées se rejoignent — et l'endroit idéal pour comprendre ce que chacune apporte vraiment.
 
 ## Points à consolider
 
