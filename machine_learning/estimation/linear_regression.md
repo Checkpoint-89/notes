@@ -56,7 +56,7 @@ où $u_i^*y$ est la coordonnée de $y$ selon $u_i$ dans la base $U$ (la $i$-ème
 
 **Le problème, révélé par la SVD.** Le vecteur de coefficients qui réalise la projection $\hat y = X\hat\beta$ sur $\operatorname{col}(X)$ est $\hat\beta = X^+y = \sum_{i=1}^r \frac{\langle u_i,y\rangle}{\sigma_i}\,v_i$. Un $\sigma_i$ petit signale une quasi-dépendance linéaire des colonnes de $X$, puisque $\|Xv_i\| = \sigma_i$. En arithmétique exacte et sans bruit sur $y$, il est sans conséquence. **Sinon, l'estimation $\hat\beta$ devient instable, pour deux raisons :**
 
-- **Le bruit sur $y$.** Un bruit $\varepsilon$ ajoute $\langle u_i,\varepsilon\rangle/\sigma_i$ à la composante de $\hat\beta$ selon $v_i$.
+- **Le bruit sur $y$.** On observe $y = y_{\text{vrai}} + \varepsilon_{\text{mesure}}$. Le bruit de mesure ajoute $\langle u_i,\varepsilon_{\text{mesure}}\rangle/\sigma_i$ à la composante de $\hat\beta$ selon $v_i$.
 - **Le calcul.** Même sans bruit, un $\sigma_i$ petit rend la solution difficile à calculer, et la difficulté dépend de l'algorithme. QR et SVD, appliqués à $X$, amplifient les arrondis. Former $X^*X$ les amplifie davantage, car $\sigma_i$ n'y figure que par son carré. La descente de gradient converge très lentement selon $v_i$.
 
 Note : contrairement à l'estimation de $\beta$, la prédiction $\hat y = X\hat\beta$ sur les observations de $X$ échappe à cette amplification. En effet, comme $Xv_i = \sigma_i u_i$ :
