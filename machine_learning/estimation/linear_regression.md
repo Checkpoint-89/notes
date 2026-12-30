@@ -86,9 +86,9 @@ Comme en section 1, on cherche $\hat\beta$ tel que $X_{\text{aug}}\hat\beta = \h
 
 $$\boxed{(X^*X+\Gamma^*\Gamma)\,\hat\beta = X^*y+\Gamma^*\Gamma\beta_0.}$$
 
-La projection rend minimale la distance entre $y_{\text{aug}}$ et $X_{\text{aug}}\beta$. Par Pythagore, le carré de cette distance est la **fonctionnelle de Tikhonov** :
+La projection rend minimale la distance entre $y_{\text{aug}}$ et $X_{\text{aug}}\beta$. Le carré de cette distance est la somme des carrés des normes des deux blocs ; c'est la **fonctionnelle de Tikhonov** :
 
-$$\|y-X\beta\|^2 + \|\Gamma(\beta-\beta_0)\|^2.$$
+$$\left\|\begin{pmatrix}y-X\beta\\\Gamma(\beta_0-\beta)\end{pmatrix}\right\|^2 = \|y-X\beta\|^2 + \|\Gamma(\beta-\beta_0)\|^2.$$
 
 **Unicité et stabilité.** La solution est unique si et seulement si $\ker X_{\text{aug}} = \ker X\cap\ker\Gamma=\{0\}$. La stabilité demande davantage : une matrice $X_{\text{aug}}$ de rang plein peut garder une valeur singulière très petite. Selon $v_i$, on a $\|X_{\text{aug}}v_i\|^2 = \sigma_i^2 + \|\Gamma v_i\|^2$ : quand $\sigma_i$ est petit, la stabilité dépend donc de $\|\Gamma v_i\|$. S'il est trop petit, l'amplification demeure ; s'il est trop grand, $\hat\beta$ est ramené vers $\beta_0$ selon $v_i$, quoi que disent les données.
 
